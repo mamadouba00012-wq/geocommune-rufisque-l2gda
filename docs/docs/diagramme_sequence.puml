@@ -1,0 +1,29 @@
+@startuml
+title Diagramme de séquence — Recherche de parcelle et itinéraire vers le poste de santé le plus proche
+autonumber
+
+actor "Citoyen / Agent" as User
+participant "Front-end\n(React + MapLibre)" as Front
+participant "Back-end\n(API Python)" as API
+database "PostGIS +\npgRouting" as DB
+participant "GeoServer\n(WMS / WFS)" as Geo
+
+== 1. Chargement de la carte et consultation d'une parcelle ==
+User -> Front : Ouvre l'application GéoCommune
+Front -> Geo : Demande les couches (parcelles, inondations, santé)
+Geo --> Front : Retourne les flux WMS / WFS (EPSG:32628)
+User -> Front : Recherche ou clique sur une parcelle (code_cadastral)
+Front -> API : GET /api/parcelles/{code_cadastral}
+API -> DB : SELECT infos + ST_Intersects(zone_exposee)
+DB --> API : Données parcelle, bâti et statut inondable
+API --> Front : Réponse JSON (fiche parcellaire)
+Front --> User : Affiche la fiche parcellaire complète
+
+== 2. Calcul d'itinéraire vers le poste de santé le plus proche (Q3) ==
+User -> Front : Clique sur "Poste de santé le plus proche"
+Front -> API : GET /api/itineraire?id_parcelle=...
+API -> DB : Exécute pgr_dijkstra(troncon_routier, depart, equipements_sante)
+DB --> API : Retourne le plus court chemin (géométrie + distance + temps)
+API --> Front : Réponse GeoJSON de l'itinéraire optimal
+Front --> User : Trace le trajet sur la carte et affiche la distance/durée
+@enduml
