@@ -1,0 +1,67 @@
+@startuml
+title Diagramme de classes — Observatoire urbain GéoCommune (Rufisque)
+skinparam classAttributeIconSize 0
+
+class Utilisateur {
+  +id_utilisateur : SERIAL
+  +nom : VARCHAR
+  +email : VARCHAR
+  +mot_de_passe_hash : VARCHAR
+  +role : VARCHAR {citoyen, agent}
+  +seConnecter()
+}
+
+class Parcelle {
+  +id_parcelle : SERIAL
+  +code_cadastral : VARCHAR
+  +proprietaire_fictif : VARCHAR
+  +titre_foncier : VARCHAR
+  +surface_m2 : DOUBLE
+  +usage_sol : VARCHAR
+  +geom : Polygon (EPSG:32628)
+  +consulterFiche()
+}
+
+class Batiment {
+  +id_batiment : SERIAL
+  +periode_construction : VARCHAR {avant_2018, 2018_2025}
+  +surface_m2 : DOUBLE
+  +population_estimee : INT
+  +expose_inondation : BOOLEAN
+  +geom : Polygon (EPSG:32628)
+}
+
+class ZoneExposee {
+  +id_zone : SERIAL
+  +type_alea : VARCHAR {inondation_post_hivernage}
+  +altitude_moy_m : DOUBLE
+  +source_donnee : VARCHAR {Sentinel2_NDWI, Copernicus_DEM}
+  +geom : MultiPolygon (EPSG:32628)
+}
+
+class EquipementSante {
+  +id_equipement : SERIAL
+  +nom : VARCHAR
+  +type_structure : VARCHAR {poste_sante, centre_sante}
+  +est_simule_p_median : BOOLEAN
+  +geom : Point (EPSG:32628)
+}
+
+class TronconRoutier {
+  +id_troncon : SERIAL
+  +nom_voie : VARCHAR
+  +source : INT
+  +target : INT
+  +longueur_m : DOUBLE
+  +temps_trajet_min : DOUBLE
+  +geom : LineString (EPSG:32628)
+}
+
+' Relations
+Parcelle "1" *-- "0..*" Batiment : contient >
+Parcelle "0..*" -- "0..*" ZoneExposee : intersecte >
+Batiment "0..*" -- "0..*" ZoneExposee : est exposé à >
+EquipementSante "1" -- "0..*" TronconRoutier : desservi par >
+Utilisateur "1" -- "0..*" Parcelle : consulte >
+Utilisateur "1" -- "0..*" EquipementSante : simule (agent) >
+@enduml
