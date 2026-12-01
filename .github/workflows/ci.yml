@@ -1,0 +1,23 @@
+﻿name: CI GéoCommune
+
+on:
+  push:
+    branches: ["main", "feat/**", "ci/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  infra-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Vérifier le script de sauvegarde bash
+        run: bash -n infra/scripts/backup_pg.sh
+
+      - name: Valider la configuration Docker Compose
+        working-directory: infra
+        run: |
+          cp .env.example .env
+          docker compose config -q
