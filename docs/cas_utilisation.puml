@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Citoyen" as Citoyen
+actor "Agent communal" as Agent
+
+rectangle "GéoCommune — Commune de Rufisque" {
+  usecase "Consulter la carte interactive\net les couches ouvertes" as UC1
+  usecase "Rechercher une parcelle\net consulter sa fiche parcellaire" as UC2
+  usecase "Visualiser les zones exposées\naux inondations (post-hivernage)" as UC3
+  usecase "Calculer l'itinéraire vers le poste\nde santé le plus proche" as UC4
+  usecase "Analyser l'évolution du bâti\n2018–2025 (Q1)" as UC5
+  usecase "Consulter l'impact inondations\n(bâtiments, parcelles, habitants, khi-deux) (Q2)" as UC6
+  usecase "Analyser l'accessibilité santé\net la localisation p-médian (Q3)" as UC7
+  usecase "Consulter les indicateurs clés\nde la commune" as UC8
+}
+
+Citoyen --> UC1
+Citoyen --> UC2
+Citoyen --> UC3
+Citoyen --> UC4
+
+Agent --> UC1
+Agent --> UC2
+Agent --> UC3
+Agent --> UC5
+Agent --> UC6
+Agent --> UC7
+Agent --> UC8
+@enduml
